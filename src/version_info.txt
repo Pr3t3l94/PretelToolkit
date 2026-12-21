@@ -1,8 +1,8 @@
 # Metadatos de versión de Windows para PyInstaller (--version-file).
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(3, 2, 0, 0),
-    prodvers=(3, 2, 0, 0),
+    filevers=(3, 2, 1, 0),
+    prodvers=(3, 2, 1, 0),
     mask=0x3F,
     flags=0x0,
     OS=0x40004,
@@ -18,12 +18,12 @@ VSVersionInfo(
           [
             StringStruct("CompanyName", "Pr3t3l94"),
             StringStruct("FileDescription", "PretelToolkit - Herramienta de técnico post-formateo para Windows"),
-            StringStruct("FileVersion", "3.2.0"),
+            StringStruct("FileVersion", "3.2.1"),
             StringStruct("InternalName", "PretelToolkit"),
             StringStruct("LegalCopyright", "Copyright (c) 2026 Pr3t3l94. Licencia MIT."),
             StringStruct("OriginalFilename", "PretelToolkit.exe"),
             StringStruct("ProductName", "PretelToolkit"),
-            StringStruct("ProductVersion", "3.2.0"),
+            StringStruct("ProductVersion", "3.2.1"),
           ],
         )
       ]

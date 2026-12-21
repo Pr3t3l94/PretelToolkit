@@ -5,9 +5,9 @@ import sys
 from pathlib import Path
 
 APP_TITLE = "PretelToolkit"
-APP_VERSION = "3.2.0"
+APP_VERSION = "3.2.1"
 
-DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) PretelToolkit/3.2"
+DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) PretelToolkit/3.2.1"
 # SourceForge sirve una página HTML a los navegadores y el instalador real a curl/wget.
 CURL_USER_AGENT = "curl/8.4.0"
 

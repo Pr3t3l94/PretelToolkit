@@ -179,6 +179,30 @@ def _load_programs(
         referer = _validate_optional_str(item, "referer", program_id, warnings)
         signer = _validate_optional_str(item, "signer", program_id, warnings)
 
+        sidecar_files: list[str] | None = None
+        sidecar_raw = item.get("sidecar_files")
+        if sidecar_raw is not None:
+            if not isinstance(sidecar_raw, list) or not all(
+                isinstance(path, str) and path.strip() for path in sidecar_raw
+            ):
+                warnings.append(
+                    f"programa '{program_id}': 'sidecar_files' debe ser una lista de rutas "
+                    "de archivo; se ignora."
+                )
+            else:
+                cleaned: list[str] = []
+                for raw_path in sidecar_raw:
+                    relative = raw_path.strip().replace("\\", "/")
+                    candidate = Path(relative)
+                    if candidate.is_absolute() or candidate.drive or ".." in candidate.parts:
+                        warnings.append(
+                            f"programa '{program_id}': la ruta auxiliar '{raw_path}' debe ser "
+                            "relativa a la carpeta del programa y sin '..'; se ignora."
+                        )
+                        continue
+                    cleaned.append(relative)
+                sidecar_files = cleaned or None
+
         sha256 = item.get("sha256")
         if sha256 is not None:
             if not isinstance(sha256, str) or not _SHA256_RE.match(sha256.strip()):
@@ -235,6 +259,7 @@ def _load_programs(
                 referer=referer,
                 sha256=sha256,
                 signer=signer,
+                sidecar_files=sidecar_files,
                 unsupported_gpu_regex=unsupported_regex,
                 unsupported_url=unsupported_url,
             )

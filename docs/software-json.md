@@ -46,6 +46,7 @@ Cada elemento de `programs` es un objeto. Los campos `id`, `name`, `url` y `file
 | `referer` | texto | — | Cabecera `Referer` opcional. |
 | `sha256` | texto | — | Hash SHA-256 esperado (64 caracteres hexadecimales). Si no coincide, el archivo se borra y se informa del error. |
 | `signer` | texto | — | Texto que debe aparecer en el firmante del certificado Authenticode (p. ej. `AnyDesk`). Si la firma es válida pero de otro emisor, el archivo se borra. |
+| `sidecar_files` | lista de textos | — | Archivos auxiliares que se copian junto al instalador antes de ejecutarlo. Las rutas son relativas a la carpeta de PretelToolkit (sin `..`). Se usa para licencias que el instalador detecta en su misma carpeta, como `rarreg.key` de WinRAR. Si el archivo no existe, se avisa y el programa se instala sin él. Los programas con `sidecar_files` usan el instalador directo en lugar de winget para poder aplicar la licencia. |
 | `unsupported_gpu_regex` | texto | — | Expresión regular (sobre el nombre de la GPU) que indica que el instalador fijo no sirve para esa tarjeta. Si **todas** las GPU del filtro coinciden, se bloquea la descarga automática y se abre `unsupported_url`. |
 | `unsupported_url` | texto | — | Página que se abre en el navegador cuando la GPU es demasiado antigua para el instalador incluido. Debe ser `https://`. |
 
@@ -77,6 +78,12 @@ Cada perfil es una entrada de `presets` con clave libre (por ejemplo `pc_oficina
 | `programs` | lista de textos | `[]` | IDs de programas que marca el perfil. Los IDs inexistentes se avisan y se ignoran. |
 
 El botón **INSTALACIÓN PROFESIONAL** usa el perfil `pc_oficina` si existe (o `oficina`, `pc_basico`, `basico`, por ese orden), independientemente del orden en el JSON. Si no hay ninguno, marca los programas `recommended`.
+
+### Licencia de WinRAR (`rarreg.key`)
+
+WinRAR aplica automáticamente la licencia si `rarreg.key` está en la misma carpeta que el instalador. El catálogo lo configura con `"sidecar_files": ["assets/rarreg.key"]`.
+
+Guarda tu licencia como `assets/rarreg.key` (esa ruta está en `.gitignore` y el ZIP de Release la excluye). Al instalar WinRAR, PretelToolkit copia `rarreg.key` junto al instalador y WinRAR la aplica sola. Si el archivo no existe, se avisa en el registro y WinRAR se instala sin licencia.
 
 ## Añadir un programa: ejemplo
 

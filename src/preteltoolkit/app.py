@@ -769,11 +769,20 @@ class SetupPCApp:
         if detection.gpu_status(program, self.gpu_names) == "legacy":
             block_legacy_gpu()
 
+        if install and self._use_winget and program.winget_id and program.sidecar_files:
+            self._post(
+                lambda p=program: self.append_log(
+                    f"{p.name}: se usa el instalador directo para aplicar el archivo "
+                    "de licencia (winget no lo copiaría)."
+                )
+            )
+
         if (
             install
             and self._use_winget
             and program.winget_id
             and not program.portable
+            and not program.sidecar_files
             and installer.winget_available()
         ):
             self._post(lambda p=program: self.set_status(f"winget: {p.name}"))
@@ -896,6 +905,10 @@ class SetupPCApp:
                     expected_signer=program.signer,
                 )
                 self._post(lambda n=destination.name: self.append_log(f"Descargado: {n}"))
+
+        if program.sidecar_files:
+            for note in installer.prepare_sidecar_files(program, destination.parent):
+                self._post(lambda m=note: self.append_log(m))
 
         if self.cancel_event.is_set():
             raise RuntimeError("Cancelado")

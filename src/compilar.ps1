@@ -141,7 +141,15 @@ if ($Release) {
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
     Copy-Item $built (Join-Path $stage 'PretelToolkit.exe')
     Copy-Item (Join-Path $root 'config') (Join-Path $stage 'config') -Recurse
-    Copy-Item (Join-Path $root 'assets') (Join-Path $stage 'assets') -Recurse
+    # La licencia de WinRAR es privada: nunca se mete en el ZIP de Release.
+    $assetsStage = Join-Path $stage 'assets'
+    New-Item -ItemType Directory -Path $assetsStage -Force | Out-Null
+    Get-ChildItem (Join-Path $root 'assets') -File |
+        Where-Object { $_.Name -ne 'rarreg.key' } |
+        Copy-Item -Destination $assetsStage
+    if (Test-Path (Join-Path $root 'assets\rarreg.key')) {
+        Write-Host 'Aviso: assets\rarreg.key no se incluye en el ZIP de Release (licencia privada).'
+    }
     Copy-Item (Join-Path $root 'README.md') $stage
     Copy-Item (Join-Path $root 'LICENSE') $stage
     $zip = Join-Path $releaseDir "PretelToolkit-v$appVersion.zip"

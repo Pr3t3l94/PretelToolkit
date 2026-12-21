@@ -91,6 +91,7 @@ class ConfigCatalogTests(TempRuntimeTest):
         self.assertEqual(byid["gpuz"].winget_id, "TechPowerUp.GPU-Z")
         self.assertIsNone(byid["filezilla"].winget_id)
         self.assertIsNone(byid["malwarebytes"].url_type)
+        self.assertEqual(byid["winrar"].sidecar_files, ["assets/rarreg.key"])
         oficina = next(p for p in presets if p.key == "pc_oficina")
         self.assertNotIn("sumatra_pdf", oficina.program_ids)
         self.assertNotIn("winrar", oficina.program_ids)
@@ -207,6 +208,36 @@ class ConfigValidationTests(TempRuntimeTest):
         path = self._write("ver.json", {"version": 99, "programs": []})
         config.load_config(path)
         self.assertTrue(any("versión" in w for w in config.config_warnings()))
+
+    def test_sidecar_files_validacion(self) -> None:
+        path = self._write(
+            "side.json",
+            {
+                "version": 6,
+                "programs": [
+                    {
+                        "id": "a",
+                        "name": "A",
+                        "url": "https://example.com/a.exe",
+                        "filename": "a.exe",
+                        "sidecar_files": ["assets/a.key", "../b.key", "C:\\c.key"],
+                    },
+                    {
+                        "id": "b",
+                        "name": "B",
+                        "url": "https://example.com/b.exe",
+                        "filename": "b.exe",
+                        "sidecar_files": "no-es-lista",
+                    },
+                ],
+            },
+        )
+        programs, _, _ = config.load_config(path)
+        self.assertEqual(programs[0].sidecar_files, ["assets/a.key"])
+        self.assertIsNone(programs[1].sidecar_files)
+        warnings = "\n".join(config.config_warnings())
+        self.assertIn("ruta auxiliar", warnings)
+        self.assertIn("sidecar_files", warnings)
 
 
 class GpuLogicTests(TempRuntimeTest):
@@ -530,6 +561,33 @@ class InstallerTests(TempRuntimeTest):
             self.assertGreaterEqual(installer.winget_available.cache_info().hits, 1)
         installer.winget_available.cache_clear()
 
+    def test_prepare_sidecar_files(self) -> None:
+        assets = self.tmp / "assets"
+        assets.mkdir()
+        (assets / "rarreg.key").write_text("licencia", encoding="utf-8")
+        target = self.tmp / "downloads"
+        program = models.Program(
+            id="winrar", name="WinRAR", category="", description="",
+            url="https://example.com/winrar.exe", filename="winrar.exe",
+            install_args=["/S"], sidecar_files=["assets/rarreg.key"],
+        )
+        notes = installer.prepare_sidecar_files(program, target)
+        self.assertTrue((target / "rarreg.key").exists())
+        self.assertTrue(any("preparado" in note for note in notes), notes)
+
+        # Si ya está en destino pero falta el original, se reutiliza el de downloads.
+        (assets / "rarreg.key").unlink()
+        notes = installer.prepare_sidecar_files(program, target)
+        self.assertTrue(any("ya presente" in note for note in notes), notes)
+
+        program.sidecar_files = ["assets/no_existe.key"]
+        notes = installer.prepare_sidecar_files(program, target)
+        self.assertTrue(any("no se encontró" in note for note in notes), notes)
+
+        program.sidecar_files = ["../fuera.key"]
+        notes = installer.prepare_sidecar_files(program, target)
+        self.assertTrue(any("fuera de la carpeta" in note for note in notes), notes)
+
 
 class _DummyProgress:
     def config(self, **kwargs) -> None:
@@ -639,6 +697,24 @@ class ManualDownloadFlowTests(TempRuntimeTest):
         browser.assert_called_once()
         joined = "\n".join(app.messages)
         self.assertIn("no se encontró el paquete", joined)
+
+    def test_winget_se_omite_si_hay_archivo_de_licencia(self) -> None:
+        app = self._make_app()
+        program = self._manual_program()
+        program.winget_id = "X.Y"
+        program.sidecar_files = ["assets/rarreg.key"]
+        (self.tmp / "assets").mkdir()
+        (self.tmp / "assets" / "rarreg.key").write_text("licencia", encoding="utf-8")
+        (app.download_dir / "manual.exe").write_bytes(b"MZ" + b"\x00" * 3000)
+        with mock.patch.object(downloads, "_authenticode_status", return_value=("NotSigned", "")), \
+                mock.patch.object(installer, "winget_available", return_value=True), \
+                mock.patch.object(installer, "install_via_winget") as via, \
+                mock.patch.object(installer, "run_installer", return_value=0):
+            app._process_one(program, install=True)
+        via.assert_not_called()
+        self.assertTrue((app.download_dir / "rarreg.key").exists())
+        self.assertTrue(any("licencia" in message for message in app.messages))
+        self.assertTrue(logs.get_results()[0].ok)
 
 
 class NvidiaOfflineTests(unittest.TestCase):

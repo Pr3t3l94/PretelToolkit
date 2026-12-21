@@ -1,5 +1,16 @@
 # PretelToolkit — historial de cambios
 
+## v3.2.1 (2026-12-21)
+
+### Licencia automática de WinRAR
+- Nuevo campo opcional `sidecar_files` en `software.json`: copia archivos auxiliares junto al instalador antes de ejecutarlo.
+- WinRAR incluye `"sidecar_files": ["assets/rarreg.key"]`. Si guardas tu licencia como `assets/rarreg.key`, se copia a `downloads/rarreg.key` junto a `winrar.exe` y el instalador la aplica automáticamente.
+- Si el archivo de licencia no existe, se avisa en el registro y WinRAR se instala igualmente sin licencia.
+- Los programas con `sidecar_files` usan el instalador directo en lugar de winget, porque winget no copiaría la licencia.
+- `assets/rarreg.key` está en `.gitignore` y el ZIP de Release lo excluye para no distribuir licencias privadas.
+
+---
+
 ## v3.2.0 (2026-12-21)
 
 ### Estructura y calidad

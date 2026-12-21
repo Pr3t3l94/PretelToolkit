@@ -19,5 +19,8 @@ logs/
 downloads/
 .cache.json
 
+# Licencia privada de WinRAR (nunca se publica)
+assets/rarreg.key
+
 # Entorno local
 .env

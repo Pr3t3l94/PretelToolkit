@@ -4,12 +4,14 @@ from __future__ import annotations
 import ctypes
 import functools
 import os
+import shutil
 import subprocess
 import time
 from ctypes import wintypes
 from pathlib import Path
 
 from . import logs, runtime, winutil
+from .models import Program
 
 
 @functools.lru_cache(maxsize=1)
@@ -62,6 +64,48 @@ def build_install_command(installer: Path, args: list[str]) -> list[str]:
     if installer.suffix.lower() == ".msi":
         return ["msiexec", "/i", str(installer), *args]
     return [str(installer), *args]
+
+
+def prepare_sidecar_files(program: Program, target_dir: Path) -> list[str]:
+    """Copia junto al instalador los archivos auxiliares del programa (por ejemplo,
+    la licencia rarreg.key de WinRAR). Devuelve los mensajes para mostrar en la interfaz.
+
+    Las rutas de software.json son relativas a la carpeta de PretelToolkit y no pueden
+    salir de ella. Si el archivo no existe se avisa y el programa se instala igualmente.
+    """
+    notes: list[str] = []
+    base = runtime.BASE_DIR.resolve()
+    for relative in program.sidecar_files or []:
+        source = (base / relative).resolve()
+        try:
+            source.relative_to(base)
+        except ValueError:
+            notes.append(
+                f"AVISO: el archivo auxiliar '{relative}' apunta fuera de la carpeta "
+                "de PretelToolkit; se ignora."
+            )
+            continue
+        target = (target_dir / source.name).resolve()
+        if source == target:
+            notes.append(f"Archivo auxiliar ya presente: {target.name}")
+            continue
+        if not source.is_file():
+            if target.is_file():
+                notes.append(f"Archivo auxiliar ya presente: {target.name}")
+            else:
+                notes.append(
+                    f"AVISO: no se encontró '{relative}'; {program.name} se instalará "
+                    f"sin ese archivo. Guárdalo en {target_dir} como '{target.name}'."
+                )
+            continue
+        try:
+            target_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+        except OSError as exc:
+            notes.append(f"AVISO: no se pudo copiar '{relative}': {exc}")
+            continue
+        notes.append(f"Archivo auxiliar preparado: {target.name}")
+    return notes
 
 
 class _SHELLEXECUTEINFOW(ctypes.Structure):

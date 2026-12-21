@@ -6,7 +6,7 @@ PretelToolkit es una herramienta gratuita para técnicos y usuarios avanzados qu
 
 - **Sistema:** Windows 10 y Windows 11
 - **Interfaz:** español, creada con Python y Tkinter
-- **Versión:** 3.2.0
+- **Versión:** 3.2.1
 - **Catálogo:** editable; añadir o quitar programas no requiere recompilar
 - **Licencia:** MIT
 
@@ -26,6 +26,10 @@ PretelToolkit es una herramienta gratuita para técnicos y usuarios avanzados qu
 El catálogo incluye utilidades de ofimática, navegadores, compresión, reproducción multimedia, diagnóstico, redes y seguridad, además de aplicaciones de comunicación y juegos. Entre otras: LibreOffice, Chrome, Firefox, 7-Zip, VLC, Notepad++, CPU-Z, GPU-Z, HWiNFO, CrystalDiskInfo, Rufus, Malwarebytes, Steam y Discord.
 
 La lista completa y los perfiles están en [`config/software.json`](config/software.json). Puedes modificar los programas, sus parámetros de instalación y los perfiles desde ese archivo; todos los campos están documentados en [`docs/software-json.md`](docs/software-json.md).
+
+### Licencia de WinRAR (opcional)
+
+Si tienes una licencia de WinRAR, guarda el archivo como `assets/rarreg.key`. Al instalar WinRAR, PretelToolkit copiará la licencia junto al instalador y WinRAR la aplicará automáticamente. Esa ruta está ignorada por git y el ZIP de Release la excluye, así que tu licencia no se publica.
 
 ## Uso
 
@@ -68,7 +72,7 @@ Opciones de compilación:
 
 - `-NoDeploy`: compila sin sustituir el `PretelToolkit.exe` de la raíz.
 - `-Consola`: genera el `.exe` con consola para ver errores.
-- `-Release`: crea `dist\PretelToolkit-v3.2.0.zip` con el ejecutable, `config/`, `assets/`, `README.md` y `LICENSE`.
+- `-Release`: crea `dist\PretelToolkit-v3.2.1.zip` con el ejecutable, `config/`, `assets/`, `README.md` y `LICENSE` (sin `rarreg.key`).
 - `-CertThumbprint <huella>` (o variable `PRETELTOOLKIT_CERT_THUMBPRINT`): firma el ejecutable con `signtool.exe` si hay un certificado instalado.
 
 ## Estructura del proyecto
@@ -99,4 +103,4 @@ assets/                       recursos gráficos
 
 ## Historial
 
-La versión 3.2.0 modulariza la aplicación, corrige el flujo de descargas manuales y varios fallos del catálogo, refuerza la verificación de descargas y añade pruebas offline, CI y documentación. La versión 3.1.0 reconstruyó la aplicación a partir del ejecutable 3.0.0. Consulta [`src/CAMBIOS.md`](src/CAMBIOS.md) para ver todos los detalles.
+La versión 3.2.1 añade la licencia automática de WinRAR. La 3.2.0 modularizó la aplicación, corrigió el flujo de descargas manuales y varios fallos del catálogo, reforzó la verificación de descargas y añadió pruebas offline, CI y documentación. La versión 3.1.0 reconstruyó la aplicación a partir del ejecutable 3.0.0. Consulta [`src/CAMBIOS.md`](src/CAMBIOS.md) para ver todos los detalles.

@@ -33,6 +33,7 @@ class Program:
     referer: str | None = None
     sha256: str | None = None
     signer: str | None = None
+    sidecar_files: list[str] | None = None
     unsupported_gpu_regex: str | None = None
     unsupported_url: str | None = None
 

@@ -134,6 +134,7 @@
       "filename": "winrar.exe",
       "install_args": ["/S"],
       "winget_id": "RARLab.WinRAR",
+      "sidecar_files": ["assets/rarreg.key"],
       "recommended": true,
       "requires_admin": true
     },

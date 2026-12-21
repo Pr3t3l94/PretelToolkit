@@ -55,6 +55,8 @@ check("anydesk usa winget_id y args correctos",
 check("filezilla sin winget_id roto", byid["filezilla"].winget_id is None)
 check("gpuz usa winget_id de TechPowerUp", byid["gpuz"].winget_id == "TechPowerUp.GPU-Z")
 check("whatsapp usa fuente msstore", byid["whatsapp"].winget_source == "msstore")
+check("winrar prepara la licencia rarreg.key",
+      byid["winrar"].sidecar_files == ["assets/rarreg.key"])
 check("perfil profesional por defecto = pc_oficina",
       config.default_professional_preset(presets).key == "pc_oficina")
 check("AMD manual no se auto-marca", detection.gpu_status(byid["amd_adrenalin"], ["AMD Radeon RX 6600"]) == "manual")
