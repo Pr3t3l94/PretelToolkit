@@ -17,9 +17,7 @@
         "firefox",
         "libreoffice",
         "7zip",
-        "winrar",
         "adobe_reader",
-        "sumatra_pdf",
         "notepadpp",
         "everything",
         "vlc",
@@ -255,6 +253,7 @@
       "filename": "gpuz.exe",
       "url_type": "manual_download",
       "install_args": [],
+      "winget_id": "TechPowerUp.GPU-Z",
       "portable": true,
       "requires_admin": false
     },
@@ -369,7 +368,6 @@
       "filename": "FileZilla.exe",
       "url_type": "manual_download",
       "install_args": ["/S"],
-      "winget_id": "TimKosse.FileZilla.Client",
       "requires_admin": true
     },
     {
@@ -379,7 +377,6 @@
       "description": "Análisis opcional de malware (no sustituye a Defender).",
       "url": "https://data-cdn.mbamupdates.com/web/mb4-setup-consumer/offline/MBSetup.exe",
       "filename": "Malwarebytes.exe",
-      "url_type": "malwarebytes",
       "install_args": ["/VERYSILENT", "/NORESTART"],
       "winget_id": "Malwarebytes.Malwarebytes",
       "requires_admin": true
@@ -425,7 +422,7 @@
       "id": "amd_adrenalin",
       "name": "AMD Software Adrenalin",
       "category": "5. Drivers gráficos",
-      "description": "Driver AMD Radeon. Se marca solo si detecta GPU AMD.",
+      "description": "Driver AMD Radeon. Se marca solo si detecta GPU AMD; descarga manual desde la web de AMD (guarda el archivo como amd_adrenalin.exe en downloads).",
       "url": "https://www.amd.com/en/support/download/drivers.html",
       "filename": "amd_adrenalin.exe",
       "url_type": "manual_download",
@@ -501,6 +498,7 @@
       "url_type": "manual_download",
       "install_args": ["--silent"],
       "winget_id": "9NKSQGP7F2NH",
+      "winget_source": "msstore",
       "requires_admin": false
     },
     {
@@ -543,8 +541,8 @@
       "description": "Acceso remoto ligero.",
       "url": "https://download.anydesk.com/AnyDesk.exe",
       "filename": "AnyDesk.exe",
-      "install_args": ["--install", "--silent"],
-      "winget_id": "AnyDeskSoftwareGmbH.AnyDesk",
+      "install_args": ["--install", "C:\\Program Files (x86)\\AnyDesk", "--silent"],
+      "winget_id": "AnyDesk.AnyDesk",
       "requires_admin": true
     },
     {

@@ -1,0 +1,23 @@
+# Binario generado y copias de seguridad
+PretelToolkit.exe
+PretelToolkit.exe.bak
+
+# Artefactos de compilación
+dist/
+build/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Datos de ejecución
+logs/
+downloads/
+.cache.json
+
+# Entorno local
+.env

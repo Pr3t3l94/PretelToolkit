@@ -1,0 +1,2 @@
+# Dependencias para compilar el ejecutable con PyInstaller.
+pyinstaller==6.22.3
